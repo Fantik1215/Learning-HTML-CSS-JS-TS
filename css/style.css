@@ -5,8 +5,7 @@
 
 /* BOX MODEL
    box-sizing: border-box — ширина/высота элемента уже включают
-   padding и border, поэтому блоки не расползаются.
-   TODO: "*before" — опечатка; псевдоэлемент пишется "*::before" */
+   padding и border, поэтому блоки не расползаются. */
 *, *::before, *::after {
     box-sizing: border-box;
 }
@@ -40,7 +39,7 @@ html {
 body {
     max-width: var(--container);  /* не шире 760px */
     margin: 0 auto;               /* auto по бокам центрирует контейнер */
-    padding: 32px 20px 48px;      /* сверху 32, по бокам 20, снизу 48 */
+    padding: 32px 20px 80px;      /* сверху 32, по бокам 20, снизу 80 — запас под фиксированную кнопку «Наверх» */
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
     font-size: 1rem;              /* базовый размер = 16px (1rem) */
     line-height: 1.6;             /* множитель межстрочного интервала */
@@ -56,12 +55,22 @@ h1 {
     letter-spacing: -0.01em;      /* чуть сжать буквы */
 }
 
-/* Селектор "header > p" — только <p>, который является
-   ПРЯМЫМ ребёнком <header> (подпись под именем).
-   Абзацы внутри main не затрагиваются. */
-header > p {
+/* Подпись под именем: выбираем <p> внутри обёртки .hero-text,
+   чтобы не задеть абзацы в main. Цвет приглушённый. */
+.hero-text p {
     margin: 0;
     color: var(--color-muted);
+}
+
+/* ШАПКА НА FLEXBOX: текст (.hero-text) слева, меню (nav) справа.
+   flex-wrap позволяет меню перенестись под заголовок на узком экране;
+   gap задаёт расстояние между текстом и меню. */
+.site-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 24px;
 }
 
 /* H2 — заголовки секций "Обо мне", "Навыки", "Контакты" */
@@ -81,6 +90,7 @@ a {
     color: var(--color-accent);
     text-decoration: underline;
     text-underline-offset: 2px;   /* отступ подчёркивания от текста */
+    transition: color 0.2s ease;
 }
 
 /* Псевдокласс :hover — ссылка под курсором мыши */
@@ -97,23 +107,21 @@ a:focus-visible {
     border-radius: 4px;
 }
 
-/* НАВИГАЦИЯ (меню в шапке) */
-nav {
-    margin-top: 20px;             /* отступ от подписи до меню */
-}
 
-/* Сброс стандартных отступов и маркеров списка */
+/* МЕНЮ НА FLEXBOX: список без маркеров и отступов,
+   пункты в строке с переносом; расстояние между ними задаёт gap */
 nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
     margin: 0;
     padding: 0;
     list-style: none;
 }
 
-/* Пункты меню в строку: inline-block позволяет задавать
-   ширину/отступы, но оставляет элементы в одной строке */
+/* У flex-элементов отступы не нужны — интервалы обеспечивает gap */
 nav li {
-    display: inline-block;
-    margin: 0 8px 8px 0;          /* справа и снизу — расстояние между кнопками */
+    margin: 0;
 }
 
 /* Ссылки меню превращаем в кнопки-«пилюли» */
@@ -125,13 +133,15 @@ nav a {
     color: var(--color-accent-hover);
     font-weight: 600;             /* полужирный */
     text-decoration: none;        /* убираем подчёркивание */
+    transition: background-color 0.2s ease, transform 0.2s ease;
 }
 
-/* Наведение на кнопку меню: тот же селектор + :hover.
-   Стоит ниже nav a, поэтому его свойства перекрывают базовые. */
+/* Наведение на кнопку меню: селектор с :hover специфичнее nav a,
+   поэтому его свойства перекрывают базовые; transform слегка приподнимает кнопку */
 nav a:hover {
     background-color: var(--color-accent-soft-hover);
     color: var(--color-accent-hover);
+    transform: translateY(-2px);
 }
 
 /* КАРТОЧКИ (класс .card у header и section) — BOX MODEL:
@@ -145,30 +155,68 @@ nav a:hover {
     box-shadow: 0 1px 2px rgb(15 23 42 / 6%); /* лёгкая тень */
 }
 
-/* Заголовок h2, только внутри карточки: линия-разделитель снизу.
-   TODO: по заданию здесь должен быть padding-bottom: 8px,
-   а не padding-left — иначе текст прилипает к линии и сдвинут вправо */
+/* Заголовок h2 внутри карточки: нижняя линия-разделитель.
+   position: relative делает h2 точкой отсчёта для псевдоэлемента ::after */
 .card h2 {
+    position: relative;
     padding-bottom: 8px;
     border-bottom: 1px solid var(--color-border);
 }
 
-/* КАРТИНКА
-   display: block — убирает небольшой зазор снизу (img по умолчанию строчный).
-   width: 240px — желаемая ширина, max-width: 100% — не шире родителя,
-   height: auto — сохраняет пропорции. */
-img {
-    display: block;
+/* Псевдоэлемент ::after — короткая акцентная линия поверх нижней рамки h2.
+   Обязателен content; position: absolute привязывает линию к h2. */
+.card h2::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    width: 48px;
+    height: 2px;
+    border-radius: 2px;
+    background-color: var(--color-accent);
+}
+
+/* ОБЁРТКА ФОТО: position: relative — точка отсчёта для бейджа.
+   width/max-width ограничивают фото, margin задаёт отступы */
+.photo {
+    position: relative;
     width: 240px;
     max-width: 100%;
-    height: auto;
     margin: 16px 0 20px;
+}
+
+/* Само изображение: block убирает inline-зазор, width: 100% тянется по .photo,
+   height: auto сохраняет пропорции */
+.photo img{
+    display: block;
+    width: 100%;
+    height: auto;
     border-radius: var(--radius);
     box-shadow: 0 6px 18px rgb(15 23 42 / 12%);
 }
 
+/* БЕЙДЖ «Junior»: position: absolute позиционируется относительно .photo
+   (у неё position: relative) и прилипает к правому нижнему углу.
+   z-index: 1 поднимает бейдж поверх картинки */
+.badge {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    z-index: 1;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background-color: var(--color-accent);
+    color: #ffffff;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
 /* СПИСОК НАВЫКОВ (.chips) — убираем маркеры и отступы списка */
 .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -176,8 +224,6 @@ img {
 
 /* Каждый навык — «чипс» (плашка) в строке */
 .chips li {
-    display: inline-block;
-    margin: 0 8px 8px 0;
     padding: 4px 12px;
     border-radius: 999px;
     background-color: var(--color-accent-soft);
@@ -197,6 +243,39 @@ img {
     margin-bottom: 6px;
 }
 
+/* КНОПКА «НАВЕРХ» НА position: fixed — закреплена в правом нижнем углу окна
+   и остаётся на месте при прокрутке. z-index: 20 держит её поверх контента.
+   transition + transform в :hover дают плавный подъём при наведении */
+.to-top {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 20;
+    display: inline-block;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background-color: var(--color-accent);
+    color: #ffffff;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 6px 18px rgb(37 99 235 / 35%);
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.to-top:hover {
+    background-color: var(--color-accent-hover);
+    color: #ffffff;
+    transform: translateY(-2px);
+}
+
+/* ПСЕВДОЭЛЕМЕНТ ::after у внешних ссылок: атрибутный селектор [href^="http"]
+   выбирает только ссылки, начинающиеся с http (GitHub, Telegram),
+   и добавляет декоративную стрелку ↗. Якоря и mailto: не затрагиваются. */
+a[href^="http"]::after {
+    content: " ↗";
+    font-size: 0.85em;
+}
+
 /* ФУТЕР — подвал страницы */
 footer {
     margin-top: 8px;
@@ -212,12 +291,15 @@ footer p {
     margin: 0 0 4px;
 }
 
-/* Ссылка «Наверх» в футере — приглушённая, как и весь футер */
+/* Базовый стиль ссылок в футере — приглушённый, как весь футер.
+   На кнопку «Наверх» (.to-top) это не влияет: у класса .to-top
+   специфичность выше, чем у селектора footer a, и он задаёт свой цвет */
 footer a {
     color: var(--color-muted);
 }
 
-/* При наведении ссылка в футере становится акцентной */
+/* При наведении обычная ссылка в футере становится акцентной.
+   Для .to-top свой hover-стиль тоже перекрывает это правило */
 footer a:hover {
     color: var(--color-accent);
 }
