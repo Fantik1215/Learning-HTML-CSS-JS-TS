@@ -5,12 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Влад Корик — Frontend</title>
   <meta name="description" content="Портфолио Влада Корика — начинающего frontend-разработчика из Минска.">
+  <!-- Внешний файл стилей; путь относительный — от index.html -->
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+    <!-- ШАПКА: id="top" — якорь для ссылки «Наверх»;
+         class="card" — общий стиль белой карточки из style.css -->
     <header id="top" class="card">
       <h1>Влад Корик</h1>
       <p>Начинающий frontend-разработчик из Минска</p>
+      <!-- Меню: ссылки-якоря ведут к секциям по их id (#about, #skills, #contacts) -->
       <nav>
         <ul>
           <li><a href="#about">Обо мне</a></li>
@@ -19,13 +23,18 @@
         </ul>
       </nav>
     </header>
+    <!-- ОСНОВНОЕ СОДЕРЖИМОЕ: три секции, каждая оформлена как карточка (.card) -->
     <main>
+    <!-- Секция «Обо мне»; id="about" — цель якорной ссылки #about -->
     <section id="about" class="card">
       <h2>Обо мне</h2>
+      <!-- Картинка из папки images; alt — описание для скринридеров и на случай,
+           если картинка не загрузится; width="240" — ширина по умолчанию (CSS её задаёт свою) -->
       <img src="images/programmer.jpg" alt="Влад Корик, начинающий frontend-разработчик" width="240">
       <p>Учусь веб-разработке по 15–20 часов в неделю. Также учу английский и Java. У меня есть высшее образование.</p>
     </section>
 
+    <!-- Секция «Навыки»; class="chips" превращает список в плашки-чипсы -->
     <section id="skills" class="card">
       <h2>Навыки</h2>
       
@@ -37,6 +46,7 @@
         <li>C++</li>
       </ul>
     </section>
+    <!-- Секция «Контакты»; class="contact-list" задаёт отступы маркированного списка -->
     <section id="contacts" class="card">
       <h2>Контакты</h2>
       <ul class="contact-list">
@@ -52,6 +62,7 @@
       </ul>
     </section>
     </main>
+    <!-- ПОДВАЛ: ссылка «Наверх» ведёт к id="top" у header; &copy; — символ © -->
     <footer>
         <p><a href="#top">Наверх</a></p>
         <p>&copy; 2026 Влад Корик</p>

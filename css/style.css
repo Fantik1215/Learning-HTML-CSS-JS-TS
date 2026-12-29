@@ -1,119 +1,162 @@
+/* =========================================================
+   CSS-основы: оформление страницы-визитки
+   Комментарии объясняют, что делает каждый блок
+   ========================================================= */
+
+/* BOX MODEL
+   box-sizing: border-box — ширина/высота элемента уже включают
+   padding и border, поэтому блоки не расползаются.
+   TODO: "*before" — опечатка; псевдоэлемент пишется "*::before" */
 *, *::before, *::after {
     box-sizing: border-box;
 }
 
+/* CSS-ПЕРЕМЕННЫЕ
+   :root — корень документа (html). Переменные отсюда доступны
+   в любом месте файла через var(--имя).
+   Так удобно менять цвета и размеры в одном месте. */
 :root {
-    --color-bg: #eef2f9;
-    --color-surface: #ffffff;
-    --color-text: #1f2328;
-    --color-muted: #5b6472;
-    --color-accent: #2563eb;
-    --color-accent-hover: #1d4ed8;
-    --color-accent-soft: #e8f0fe;
-    --color-accent-soft-hover: #d2e3fc;
-    --color-border: #dbe2ec;
-    --radius: 14px;
-    --container: 760px;
+    --color-bg: #eef2f9;              /* фон страницы */
+    --color-surface: #ffffff;         /* фон карточек */
+    --color-text: #1f2328;            /* основной цвет текста */
+    --color-muted: #5b6472;           /* приглушённый текст (подпись, футер) */
+    --color-accent: #2563eb;          /* акцент: ссылки, обводка фокуса */
+    --color-accent-hover: #1d4ed8;    /* акцент при наведении */
+    --color-accent-soft: #e8f0fe;     /* светлый фон кнопок и чипсов */
+    --color-accent-soft-hover: #d2e3fc; /* светлый фон при наведении */
+    --color-border: #dbe2ec;          /* цвет рамок и разделителей */
+    --radius: 14px;                   /* радиус скругления карточек и фото */
+    --container: 760px;               /* максимальная ширина контента */
 }
 
+/* Плавная прокрутка при переходе по якорям (#about, #skills...) */
 html {
     scroll-behavior: smooth;
 }
 
+/* BODY — общие стили для всей страницы.
+   font-family, font-size, line-height и color наследуются
+   всеми потомками (h1, p, li, a и т.д.), если не переопределены. */
 body {
-    max-width: var(--container);
-    margin: 0 auto;
-    padding: 32px 20px 48px;
+    max-width: var(--container);  /* не шире 760px */
+    margin: 0 auto;               /* auto по бокам центрирует контейнер */
+    padding: 32px 20px 48px;      /* сверху 32, по бокам 20, снизу 48 */
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-    font-size: 1rem;
-    line-height: 1.6;
+    font-size: 1rem;              /* базовый размер = 16px (1rem) */
+    line-height: 1.6;             /* множитель межстрочного интервала */
     color: var(--color-text);
     background-color: var(--color-bg);
 }
 
+/* H1 — главный заголовок страницы (один на страницу) */
 h1 {
-    margin: 0 0 4px;
-    font-size: 2.25rem;
-    line-height: 1.2;
-    letter-spacing: -0.01em;
+    margin: 0 0 4px;              /* сверху 0, снизу 4px */
+    font-size: 2.25rem;           /* 2.25 * 16px = 36px */
+    line-height: 1.2;             /* для крупного заголовка плотнее */
+    letter-spacing: -0.01em;      /* чуть сжать буквы */
 }
 
+/* Селектор "header > p" — только <p>, который является
+   ПРЯМЫМ ребёнком <header> (подпись под именем).
+   Абзацы внутри main не затрагиваются. */
 header > p {
     margin: 0;
     color: var(--color-muted);
 }
 
+/* H2 — заголовки секций "Обо мне", "Навыки", "Контакты" */
 h2 {
     margin: 0 0 16px;
-    font-size: 1.5rem;
+    font-size: 1.5rem;            /* 24px */
     line-height: 1.3;
 }
 
+/* Абзацы: убираем верхний отступ, оставляем нижний */
 p {
     margin: 0 0 12px;
 }
 
+/* ССЫЛКИ — базовый вид */
 a {
     color: var(--color-accent);
     text-decoration: underline;
-    text-underline-offset: 2px;
+    text-underline-offset: 2px;   /* отступ подчёркивания от текста */
 }
 
+/* Псевдокласс :hover — ссылка под курсором мыши */
 a:hover {
     color: var(--color-accent-hover);
     text-decoration: none;
 }
 
+/* Псевдокласс :focus-visible — ссылка в фокусе при навигации
+   клавиатурой (Tab). Обводка нужна для доступности. */
 a:focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;
     border-radius: 4px;
 }
 
+/* НАВИГАЦИЯ (меню в шапке) */
 nav {
-    margin-top: 20px;
+    margin-top: 20px;             /* отступ от подписи до меню */
 }
 
+/* Сброс стандартных отступов и маркеров списка */
 nav ul {
     margin: 0;
     padding: 0;
     list-style: none;
 }
 
+/* Пункты меню в строку: inline-block позволяет задавать
+   ширину/отступы, но оставляет элементы в одной строке */
 nav li {
     display: inline-block;
-    margin: 0 8px 8px 0;
+    margin: 0 8px 8px 0;          /* справа и снизу — расстояние между кнопками */
 }
 
+/* Ссылки меню превращаем в кнопки-«пилюли» */
 nav a {
-    display: inline-block;
+    display: inline-block;        /* чтобы padding и border-radius работали как у блока */
     padding: 6px 14px;
-    border-radius: 999px;
+    border-radius: 999px;         /* большое значение = овальные края */
     background-color: var(--color-accent-soft);
     color: var(--color-accent-hover);
-    font-weight: 600;
-    text-decoration: none;
+    font-weight: 600;             /* полужирный */
+    text-decoration: none;        /* убираем подчёркивание */
 }
 
+/* Наведение на кнопку меню: тот же селектор + :hover.
+   Стоит ниже nav a, поэтому его свойства перекрывают базовые. */
 nav a:hover {
     background-color: var(--color-accent-soft-hover);
     color: var(--color-accent-hover);
 }
 
+/* КАРТОЧКИ (класс .card у header и section) — BOX MODEL:
+   content (текст) → padding (24px) → border (1px) → margin (снизу 20px) */
 .card {
-    margin: 0 0 20px;
-    padding: 24px;
+    margin: 0 0 20px;             /* отступ между карточками */
+    padding: 24px;                /* внутренний отступ от краёв карточки */
     border: 1px solid var(--color-border);
     border-radius: var(--radius);
     background-color: var(--color-surface);
-    box-shadow: 0 1px 2px rgb(15 23 42 / 6%);
+    box-shadow: 0 1px 2px rgb(15 23 42 / 6%); /* лёгкая тень */
 }
 
+/* Заголовок h2, только внутри карточки: линия-разделитель снизу.
+   TODO: по заданию здесь должен быть padding-bottom: 8px,
+   а не padding-left — иначе текст прилипает к линии и сдвинут вправо */
 .card h2 {
     padding-bottom: 8px;
     border-bottom: 1px solid var(--color-border);
 }
 
+/* КАРТИНКА
+   display: block — убирает небольшой зазор снизу (img по умолчанию строчный).
+   width: 240px — желаемая ширина, max-width: 100% — не шире родителя,
+   height: auto — сохраняет пропорции. */
 img {
     display: block;
     width: 240px;
@@ -124,12 +167,14 @@ img {
     box-shadow: 0 6px 18px rgb(15 23 42 / 12%);
 }
 
+/* СПИСОК НАВЫКОВ (.chips) — убираем маркеры и отступы списка */
 .chips {
     margin: 0;
     padding: 0;
     list-style: none;
 }
 
+/* Каждый навык — «чипс» (плашка) в строке */
 .chips li {
     display: inline-block;
     margin: 0 8px 8px 0;
@@ -137,40 +182,47 @@ img {
     border-radius: 999px;
     background-color: var(--color-accent-soft);
     color: var(--color-accent-hover);
-    font-size: 0.9375rem;
+    font-size: 0.9375rem;         /* 15px */
     font-weight: 600;
 }
 
+/* СПИСОК КОНТАКТОВ — обычный маркированный список */
 .contact-list {
     margin: 0;
-    padding-left: 1.25rem;
+    padding-left: 1.25rem;        /* место под маркеры */
 }
 
+/* Немного воздуха между пунктами контактов */
 .contact-list li {
     margin-bottom: 6px;
 }
 
+/* ФУТЕР — подвал страницы */
 footer {
     margin-top: 8px;
     padding-top: 16px;
-    border-top: 1px solid var(--color-border);
+    border-top: 1px solid var(--color-border); /* линия-разделитель сверху */
     color: var(--color-muted);
-    font-size: 0.875rem;
+    font-size: 0.875rem;          /* 14px */
     text-align: center;
 }
 
+/* Абзацы футера: компактные отступы */
 footer p {
     margin: 0 0 4px;
 }
 
+/* Ссылка «Наверх» в футере — приглушённая, как и весь футер */
 footer a {
     color: var(--color-muted);
 }
 
+/* При наведении ссылка в футере становится акцентной */
 footer a:hover {
     color: var(--color-accent);
 }
 
+/* ПСЕВДОЭЛЕМЕНТ ::selection — цвет выделенного мышкой текста */
 ::selection {
     background-color: #bfdbfe;
     color: #0f172a;
